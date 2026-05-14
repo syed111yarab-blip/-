@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Hamsa🌕</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            background: #050505; /* Fallback black */
+            background-image: url('bg.jpg'); /* Your background image */
+            background-size: cover;
+            background-position: center;
+            color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Overlay to make text readable over the BG image */
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1;
+        }
+
+        #treeCanvas {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            opacity: 0.8;
+        }
+
+        .content { z-index: 10; position: relative; }
+
+        /* Hidden until click */
+        #main-surprise { display: none; }
+
+        .hb-day { font-size: 1.2rem; color: #ff4081; letter-spacing: 3px; margin-bottom: 5px; }
+        
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 0 0 20px #fff;
+        }
+
+        .lucky-text { font-size: 0.8rem; color: #aaa; letter-spacing: 2px; margin-top: 20px; }
+
+        .timer-container {
+            margin-top: 10px;
+            color: #ffeb3b; /* YELLOW TIMER */
+            font-weight: bold;
+        }
+
+        .time-row { display: flex; gap: 15px; justify-content: center; font-size: 1.5rem; }
+        .lab { font-size: 0.6rem; color: #fff; display: block; }
+
+        #start-btn {
+            background: #ffeb3b;
+            color: #000;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 235, 59, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+    <canvas id="treeCanvas"></canvas>
+
+    <div id="init">
+        <button id="start-btn" onclick="startEverything()">CLICK ME!</button>
+    </div>
+
+    <div class="content" id="main-surprise">
+        <div class="hb-day">HAPPY BIRTHDAY</div>
+        <h1 class="main-title">HAMSA🌕</h1>
+
+        <div class="lucky-text">THE WORLD GOT LUCKY SINCE</div>
+        
+        <div class="timer-container">
+            <div class="time-row">
+                <div><span id="d">0</span><span class="lab">DAYS</span></div>
+                <div><span id="h">0</span><span class="lab">HOURS</span></div>
+                <div><span id="m">0</span><span class="lab">MINS</span></div>
+                <div><span id="s">0</span><span class="lab">SECS</span></div>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px; color: #ff4081; font-style: italic;">I’ll give you all the love that one can! ❤️</div>
+    </div>
+
+    <audio id="mySong" loop><source src="song.mp3" type="audio/mpeg"></audio>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const birthDate = new Date(2000, 5, 5); 
+
+        function updateTimer() {
+            const now = new Date();
+            const diff = now - birthDate;
+            document.getElementById('d').innerText = Math.floor(diff / 86400000);
+            document.getElementById('h').innerText = Math.floor((diff / 3600000) % 24);
+            document.getElementById('m').innerText = Math.floor((diff / 60000) % 60);
+            document.getElementById('s').innerText = Math.floor((diff / 1000) % 60);
+        }
+
+        function drawBranch(x, y, len, angle, branchWidth) {
+            ctx.beginPath();
+            ctx.save();
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = branchWidth;
+            ctx.translate(x, y);
+            ctx.rotate(angle * Math.PI / 180);
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -len);
+            ctx.stroke();
+
+            if (len < 10) {
+                ctx.beginPath();
+                ctx.arc(0, -len, 4, 0, Math.PI * 2);
+                ctx.fillStyle = Math.random() > 0.5 ? "#ff4081" : "#ffeb3b";
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
+
+            drawBranch(0, -len, len * 0.75, angle + 15, branchWidth * 0.8);
+            drawBranch(0, -len, len * 0.75, angle - 15, branchWidth * 0.8);
+            ctx.restore();
+        }
+
+        function startEverything() {
+            document.getElementById('init').style.display = 'none';
+            document.getElementById('main-surprise').style.display = 'block';
+            
+            document.getElementById('mySong').play();
+            drawBranch(canvas.width / 2, canvas.height, 100, 0, 8);
+
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+
+        setInterval(updateTimer, 1000);
+        updateTimer();
+    </script>
+</body>
+</html>
